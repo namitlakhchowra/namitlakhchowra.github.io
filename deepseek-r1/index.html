@@ -74,6 +74,16 @@ th { color: var(--accent); font-weight: 650; }
   .site-bar, .article-nav { display: none; }
   .diagram, .stage, .reward-card { break-inside: avoid; background: transparent; }
 }
+
+.note-flow { text-align: center; }
+.note-flow .flow-box, .fork-root, .fork li { display: grid; place-items: center; font-weight: 600; line-height: 1.35; }
+.fork-root { width: fit-content; margin: auto; padding: .55rem 1rem; border: 1px solid var(--accent); border-radius: .55rem; color: var(--accent); }
+.fork { position: relative; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); list-style: none; padding: 1.8rem 0 0; margin: 0; }
+.fork::before { content: ""; position: absolute; left: 50%; top: 0; height: .8rem; border-left: 2px solid var(--accent); }
+.fork::after { content: ""; position: absolute; left: 25%; right: 25%; top: .8rem; height: .65rem; border: solid var(--accent); border-width: 2px 2px 0; }
+.fork li { position: relative; margin: 0 .2rem; padding: .7rem; border-radius: .55rem; background: var(--paper); font-size: .9rem; }
+.fork li::before { content: ""; position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); border: .28rem solid transparent; border-bottom: 0; border-top: .4rem solid var(--accent); }
+.note-flow figcaption { text-align: left; margin: 1rem 0 0; padding-top: .75rem; border-top: 1px solid var(--line); }
 </style>
 <script>
 try {
@@ -94,25 +104,38 @@ try {
 <article>
 <h1>R1</h1>
 <h2>Abstract</h2>
-<p>Reasoning in LLMs → Challenges → Limitations of current solutions</p>
-<ul><li>They often require human-annotated demonstrations.</li><li>They still struggle to solve complex problems.</li></ul>
-<p>New solution in this paper → Train a reasoning model with RL.</p>
+<figure class="diagram note-flow">
+<div>Reasoning in LLMs</div><div aria-hidden="true">↓</div><div>Challenges</div><div aria-hidden="true">↓</div><div class="fork-root">Limitations of current solutions</div><ul class="fork"><li>Often need examples worked out by people</li><li>Still struggle with complex problems</li></ul>
+<figcaption>Teaching language models to reason is difficult. Current methods often need people to show how to solve a problem, and the models can still struggle with harder ones.</figcaption>
+</figure>
+<figure class="diagram note-flow">
+<div class="flow"><span class="flow-box">Approach in the paper</span><span class="flow-arrow" aria-hidden="true">→</span><span class="flow-box">Reinforcement learning</span></div>
+<figcaption>The authors explored whether a language model could learn to reason through reinforcement learning.</figcaption>
+</figure>
 
 <h2>Intro</h2>
-<div class="diagram">DeepSeek-V3-Base → GRPO → DeepSeek-R1-Zero</div>
+<figure class="diagram note-flow">
+<div class="flow"><span class="flow-box">DeepSeek-V3-Base</span><span class="flow-arrow" aria-hidden="true">→</span><span class="flow-box">GRPO</span><span class="flow-arrow" aria-hidden="true">→</span><span class="flow-box">DeepSeek-R1-Zero</span></div>
+<figcaption>The team trained V3-Base using GRPO. The resulting model was R1-Zero.</figcaption>
+</figure>
 <p>No SFT phase before RL training. Why? The authors believed that a human-defined dataset might limit the model’s exploration.</p>
 <p>Limitations of R1-Zero</p>
 <ul><li>Poor readability.</li><li>Language mixing (English and Chinese).</li><li>It was trained for reasoning and showed limited performance in other areas.</li></ul>
-<p>Learning through rejection sampling, RL and SFT → DeepSeek-R1.</p>
+<figure class="diagram note-flow">
+<div class="flow"><span class="flow-box">Rejection sampling, RL and SFT</span><span class="flow-arrow" aria-hidden="true">→</span><span class="flow-box">DeepSeek-R1</span></div>
+<figcaption>The team combined these training methods to produce DeepSeek-R1.</figcaption>
+</figure>
 
 <h2>Reward design</h2>
-<p>R1-Zero → Rule-based rewards</p>
-<div class="reward-pair">
-<section class="reward-card"><h3>Accuracy reward</h3><p>Checks whether a response is correct.</p></section>
-<section class="reward-card"><h3>Format reward</h3><p>Complements the accuracy reward by enforcing specific formatting requirements.</p></section>
-</div>
+<figure class="diagram note-flow">
+<div class="fork-root">R1-Zero’s rule-based rewards</div><ul class="fork"><li>Accuracy reward</li><li>Format reward</li></ul>
+<figcaption>One rule checks whether the answer is correct. The other checks whether it follows the requested format.</figcaption>
+</figure>
 <div class="equation">Reward<sub>rule</sub> = Reward<sub>accuracy</sub> + Reward<sub>format</sub></div>
-<div class="diagram">R1-Zero shows strong reasoning → Poor readability and language mixing → DeepSeek-R1</div>
+<figure class="diagram note-flow">
+<div class="flow"><span class="flow-box">Strong reasoning in R1-Zero</span><span class="flow-arrow" aria-hidden="true">→</span><span class="flow-box">Hard-to-read answers and mixed languages</span><span class="flow-arrow" aria-hidden="true">→</span><span class="flow-box">DeepSeek-R1</span></div>
+<figcaption>R1-Zero could reason through problems, but its answers sometimes switched languages or were hard to follow. The team worked on these issues when training R1.</figcaption>
+</figure>
 
 <h2>From R1-Zero to R1</h2>
 <ol>
