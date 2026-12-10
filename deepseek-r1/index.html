@@ -33,6 +33,21 @@ article a { color: var(--accent); }
 .stage::before { content: "Stage " counter(stage); display: block; margin-bottom: .3rem; color: var(--accent); font-size: .82rem; font-weight: 700; }
 .stage h3 { margin: 0 0 .4rem; }
 .stage p { margin: .35rem 0; color: var(--muted); font-size: .9rem; }
+.training-chart { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .65rem; }
+.training-chart figcaption, .chart-legend { grid-column: 1 / -1; }
+.chart-stage { min-width: 0; padding: .75rem; border: 1px solid var(--line); border-radius: .6rem; background: var(--paper); }
+.chart-stage h3 { margin: 0 0 .65rem; color: var(--accent); font-size: .95rem; }
+.chart-node { margin: .35rem 0; padding: .55rem .5rem; border-radius: .4rem; background: var(--panel); font-size: .78rem; line-height: 1.4; }
+.chart-node b { display: block; margin-bottom: .15rem; color: var(--ink); font-size: .82rem; }
+.chart-node.model { border-inline-start: 3px solid #b69af2; }
+.chart-node.algorithm { border-inline-start: 3px solid #5874c6; }
+.chart-node.prompt { border-inline-start: 3px solid #a9b8da; }
+.chart-node.reward { border-inline-start: 3px solid #8298ce; }
+.chart-node.post { border-inline-start: 3px solid #888; }
+.chart-arrow { margin: .05rem 0; color: var(--muted); text-align: center; line-height: 1; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: .5rem 1rem; padding-top: .35rem; color: var(--muted); font-size: .76rem; }
+.chart-legend span { display: inline-flex; align-items: center; gap: .35rem; }
+.chart-legend i { width: .75rem; height: .5rem; border-radius: 2px; background: var(--swatch); }
 .equation { margin: 1rem 0; padding: .85rem 1rem; overflow-x: auto; border-inline-start: 3px solid var(--accent); background: var(--panel); font: 1.08rem/1.5 Georgia, serif; white-space: nowrap; }
 .equation small { display: block; margin-top: .35rem; font: .82rem/1.4 system-ui, sans-serif; color: var(--muted); white-space: normal; }
 table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.4rem; font-size: .9rem; }
@@ -48,6 +63,8 @@ th { color: var(--accent); font-weight: 650; }
   .flow { flex-direction: column; }
   .flow-arrow { transform: rotate(90deg); min-height: 1.2rem; }
   .reward-pair, .stages { grid-template-columns: 1fr; }
+  .training-chart { grid-template-columns: 1fr; }
+  .training-chart figcaption, .chart-legend { grid-column: 1; }
   table { font-size: .82rem; }
   th, td { padding: .55rem .35rem; }
 }
@@ -113,6 +130,57 @@ try {
     <li class="stage"><h3>RL across scenarios</h3><p>Use rule-based rewards for reasoning tasks and reward models for general prompts, improving helpfulness and harmlessness.</p></li>
   </ol>
 </figure>
+<figure class="diagram training-chart">
+  <figcaption>Training flow shown in the paper, from R1-Zero to the final R1 model</figcaption>
+  <section class="chart-stage">
+    <h3>1. R1-Zero</h3>
+    <div class="chart-node model"><b>DeepSeek-V3-Base</b>Pretrained starting model</div>
+    <div class="chart-arrow" aria-hidden="true">↓</div>
+    <div class="chart-node algorithm"><b>RL with GRPO</b>No SFT warm-up</div>
+    <div class="chart-node prompt"><b>Reasoning prompts</b>Math and reasoning tasks</div>
+    <div class="chart-node reward"><b>Accuracy + format rewards</b>Check correctness and response structure</div>
+    <div class="chart-arrow" aria-hidden="true">↓</div>
+    <div class="chart-node model"><b>DeepSeek-R1-Zero</b>Reasoning emerges through RL</div>
+    <div class="chart-node post"><b>Sample, filter, refine</b>Use correct, readable outputs to help prepare cold-start data</div>
+  </section>
+  <section class="chart-stage">
+    <h3>2. Cold start + RL</h3>
+    <div class="chart-node prompt"><b>Long CoT examples</b>Readable cold-start reasoning data</div>
+    <div class="chart-arrow" aria-hidden="true">↓</div>
+    <div class="chart-node algorithm"><b>SFT</b>Fine-tune the base model</div>
+    <div class="chart-node model"><b>R1 Dev-1</b>Intermediate checkpoint</div>
+    <div class="chart-arrow" aria-hidden="true">↓</div>
+    <div class="chart-node algorithm"><b>Reasoning RL</b>Train on reasoning prompts</div>
+    <div class="chart-node reward"><b>Rule-based reward</b>Correctness + language consistency</div>
+    <div class="chart-node model"><b>R1 Dev-2</b>Intermediate checkpoint</div>
+  </section>
+  <section class="chart-stage">
+    <h3>3. Rejection sampling + SFT</h3>
+    <div class="chart-node post"><b>Sample responses</b>From the reasoning model and general prompts</div>
+    <div class="chart-arrow" aria-hidden="true">↓</div>
+    <div class="chart-node prompt"><b>Build a mixed dataset</b>Reasoning + non-reasoning examples</div>
+    <div class="chart-arrow" aria-hidden="true">↓</div>
+    <div class="chart-node algorithm"><b>SFT</b>Fine-tune on the selected examples</div>
+    <div class="chart-node model"><b>R1 Dev-3</b>Intermediate checkpoint</div>
+  </section>
+  <section class="chart-stage">
+    <h3>4. Final RL</h3>
+    <div class="chart-node prompt"><b>Diverse prompts</b>Reasoning and general tasks</div>
+    <div class="chart-arrow" aria-hidden="true">↓</div>
+    <div class="chart-node algorithm"><b>RL across scenarios</b>Improve reasoning and general responses</div>
+    <div class="chart-node reward"><b>Combined rewards</b>Rule-based + preference rewards</div>
+    <div class="chart-arrow" aria-hidden="true">↓</div>
+    <div class="chart-node model"><b>DeepSeek-R1</b>Final model</div>
+  </section>
+  <div class="chart-legend" aria-label="Diagram legend">
+    <span><i style="--swatch:#b69af2"></i>Models</span>
+    <span><i style="--swatch:#a9b8da"></i>Prompts and data</span>
+    <span><i style="--swatch:#5874c6"></i>Training algorithms</span>
+    <span><i style="--swatch:#8298ce"></i>Rewards</span>
+    <span><i style="--swatch:#888"></i>Sampling and filtering</span>
+  </div>
+</figure>
+<p class="note"><strong>Reading the diagram:</strong> R1-Zero is the direct-RL experiment. The later R1 pipeline adds a readable cold start, another reasoning RL stage, selected training examples, and a final RL stage. “Dev-1,” “Dev-2,” and “Dev-3” label intermediate checkpoints in the supplied schematic.</p>
 
 <h2>Stage 1: give RL a readable starting point</h2>
 <p>Instead of beginning RL from the untouched base model, DeepSeek-R1 first used a small cold-start dataset of thousands of long chain-of-thought examples. The examples were gathered in several ways: prompting models to produce detailed solutions, reformatting readable R1-Zero outputs, and refining examples with human annotators. The target format included a reasoning section and a short summary.</p>

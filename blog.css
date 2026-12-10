@@ -33,6 +33,16 @@ html[data-theme="light"] {
   justify-content: space-between;
   padding: .65rem clamp(.8rem, 2vw, 2rem);
 }
+.site-bar #theme {
+  color: inherit;
+  font: 600 .85rem/1.3 system-ui, sans-serif;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 2rem;
+  padding: .55em .9em;
+  cursor: pointer;
+}
+.site-bar #theme:hover { color: var(--accent); }
 .identity { display: flex; align-items: center; gap: .75rem; }
 .identity a, .profile-links a, .entry a { color: inherit; }
 a { text-decoration: none; }
