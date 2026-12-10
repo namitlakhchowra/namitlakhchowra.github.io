@@ -51,6 +51,7 @@ table:first-of-type td:last-child, table:first-of-type th:last-child { text-alig
   .theorem:has(.objective-terms) { break-inside: auto; }
   .objective-terms > div { break-inside: avoid; }
 }
+.table-scroll { max-width: 100%; overflow-x: auto; }
 </style>
 <script>
 try {
@@ -83,7 +84,7 @@ try {
 <p>For a prompt <i>q</i>, sample <i>G</i> responses from the old policy. Write <i>o</i><sub>i</sub> for response <i>i</i> and <i>o</i><sub>i,t</sub> for its token at position <i>t</i>.</p>
 <div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>o</mi><mi>i</mi></msub><mo>∼</mo><msub><mi>π</mi><mrow><msub><mi>θ</mi><mrow><mtext>old</mtext></mrow></msub></mrow></msub><mo>(</mo><mo>·</mo><mo>∣</mo><mi>q</mi><mo>)</mo></math></div>
 <p>Suppose the prompt is “What is 2 + 3?” and the group size is four. A verifier gives each correct answer a reward of 1 and each incorrect answer a reward of 0.</p>
-<table><thead><tr><th>Response</th><th>Generated answer</th><th>Reward</th></tr></thead><tbody><tr><td>1</td><td>2 + 3 = 5</td><td>1</td></tr><tr><td>2</td><td>2 + 3 = 6</td><td>0</td></tr><tr><td>3</td><td>The answer is 5</td><td>1</td></tr><tr><td>4</td><td>Adding gives 5</td><td>1</td></tr></tbody></table>
+<div class="table-scroll"><table><thead><tr><th>Response</th><th>Generated answer</th><th>Reward</th></tr></thead><tbody><tr><td>1</td><td>2 + 3 = 5</td><td>1</td></tr><tr><td>2</td><td>2 + 3 = 6</td><td>0</td></tr><tr><td>3</td><td>The answer is 5</td><td>1</td></tr><tr><td>4</td><td>Adding gives 5</td><td>1</td></tr></tbody></table></div>
 <h2>Group-relative advantage estimation</h2>
 <p>In REINFORCE with a baseline, we subtract a reference value from the return. In GRPO, the reference is the mean reward of the responses to this particular prompt.</p>
 <h3>Calculate the mean reward</h3>
@@ -98,7 +99,7 @@ try {
 <h2>Assigning advantages to individual tokens</h2>
 <p>In outcome-supervised GRPO, we grade the completed response. Every generated token in that response receives the same advantage.</p>
 <div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mover><mi>A</mi><mo>^</mo></mover><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>=</mo><msub><mover><mi>A</mi><mo>^</mo></mover><mi>i</mi></msub></math></div>
-<table><thead><tr><th>Response</th><th>The</th><th>answer</th><th>is</th><th>5 or 6</th></tr></thead><tbody><tr><td>Correct (5)</td><td>+0.577</td><td>+0.577</td><td>+0.577</td><td>+0.577</td></tr><tr><td>Incorrect (6)</td><td>−1.732</td><td>−1.732</td><td>−1.732</td><td>−1.732</td></tr></tbody></table>
+<div class="table-scroll"><table><thead><tr><th>Response</th><th>The</th><th>answer</th><th>is</th><th>5 or 6</th></tr></thead><tbody><tr><td>Correct (5)</td><td>+0.577</td><td>+0.577</td><td>+0.577</td><td>+0.577</td></tr><tr><td>Incorrect (6)</td><td>−1.732</td><td>−1.732</td><td>−1.732</td><td>−1.732</td></tr></tbody></table></div>
 <p>This supplies a signal for every token, but the final score alone cannot tell us which reasoning step caused an error.</p>
 <h2>Probability ratio</h2>
 <p>At each position, compare the current and old probabilities of the same token given the same prompt and preceding tokens.</p>
@@ -108,7 +109,7 @@ try {
 <h2>GRPO clipping mechanism</h2>
 <p>GRPO keeps PPO’s clipping rule. With ε = 0.2, the clipped ratio lies between 0.8 and 1.2. Multiply each version of the ratio by the token’s advantage and take the smaller score.</p>
 <div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>C</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>(</mo><mi>θ</mi><mo>)</mo><mo>=</mo><mtext>min</mtext><mo>(</mo><msub><mi>ρ</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><msub><mover><mi>A</mi><mo>^</mo></mover><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>,</mo><mtext>clip</mtext><mo>(</mo><msub><mi>ρ</mi><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>,</mo><mn>1</mn><mo>−</mo><mi>ε</mi><mo>,</mo><mn>1</mn><mo>+</mo><mi>ε</mi><mo>)</mo><msub><mover><mi>A</mi><mo>^</mo></mover><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>)</mo></math></div>
-<table><thead><tr><th>Advantage</th><th>Ratio</th><th>Ordinary score</th><th>Clipped score</th><th>Minimum</th></tr></thead><tbody><tr><td>+0.577</td><td>1.4</td><td>0.8078</td><td>0.6924</td><td>0.6924</td></tr><tr><td>−1.732</td><td>0.5</td><td>−0.866</td><td>−1.3856</td><td>−1.3856</td></tr></tbody></table>
+<div class="table-scroll"><table><thead><tr><th>Advantage</th><th>Ratio</th><th>Ordinary score</th><th>Clipped score</th><th>Minimum</th></tr></thead><tbody><tr><td>+0.577</td><td>1.4</td><td>0.8078</td><td>0.6924</td><td>0.6924</td></tr><tr><td>−1.732</td><td>0.5</td><td>−0.866</td><td>−1.3856</td><td>−1.3856</td></tr></tbody></table></div>
 <p>For the correct answer, increasing the ratio beyond 1.2 earns no further improvement from this token. For the incorrect answer, decreasing the ratio below 0.8 likewise earns no further improvement. In the second row the minimum is −1.3856 because it is the more negative number.</p>
 <h2>KL divergence</h2>
 <p>Suppose the model discovers a phrase that reliably earns a high reward. It may start repeating that phrase across many answers. The original GRPO objective subtracts a KL penalty so that changing the model’s token probabilities comes at a cost. A larger β gives that cost more weight.</p>
@@ -124,7 +125,7 @@ try {
 <h2>Deriving the GRPO objective</h2>
 <ol><li>Use the group-relative advantage in PPO’s clipped score for each generated token.</li><li>Average the token scores within each response. Divide by its generated length so a longer response does not automatically contribute more terms to the total.</li><li>Average the resulting scores over the <i>G</i> responses to the prompt.</li><li>Include the sampled KL penalty inside the token average. Its coefficient β controls how strongly deviation from the reference reduces the score.</li></ol>
 <h2>Reading the objective</h2>
-<table><thead><tr><th>Term</th><th>Role</th></tr></thead><tbody><tr><td>Group-relative advantage</td><td>Indicates how the response scored against its peers</td></tr><tr><td>Probability ratio</td><td>Measures the change in probability for the sampled token</td></tr><tr><td>Clipped score</td><td>Limits the gain from a large favourable change</td></tr><tr><td>KL penalty</td><td>Discourages drift from the reference policy</td></tr></tbody></table>
+<div class="table-scroll"><table><thead><tr><th>Term</th><th>Role</th></tr></thead><tbody><tr><td>Group-relative advantage</td><td>Indicates how the response scored against its peers</td></tr><tr><td>Probability ratio</td><td>Measures the change in probability for the sampled token</td></tr><tr><td>Clipped score</td><td>Limits the gain from a large favourable change</td></tr><tr><td>KL penalty</td><td>Discourages drift from the reference policy</td></tr></tbody></table></div>
 <h2>Complete GRPO training workflow</h2>
 <ol><li>Initialise the actor and the reference from the starting language model.</li><li>Sample a batch of questions.</li><li>Generate <i>G</i> responses to each question with the old policy.</li><li>Grade each completed response.</li><li>Calculate advantages using each question’s group mean and standard deviation.</li><li>Obtain current, old and reference log probabilities for the generated tokens.</li><li>Calculate the clipped score and subtract the weighted KL penalty.</li><li>Backpropagate and update the actor. Collect fresh responses and repeat.</li></ol>
 <h2>Limitations of GRPO</h2>

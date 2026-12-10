@@ -84,6 +84,10 @@ th { color: var(--accent); font-weight: 650; }
 .fork li { position: relative; margin: 0 .2rem; padding: .7rem; border-radius: .55rem; background: var(--paper); font-size: .9rem; }
 .fork li::before { content: ""; position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); border: .28rem solid transparent; border-bottom: 0; border-top: .4rem solid var(--accent); }
 .note-flow figcaption { text-align: left; margin: 1rem 0 0; padding-top: .75rem; border-top: 1px solid var(--line); }
+.fork.three { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.fork.three::after { left: 16.6667%; right: 16.6667%; }
+.fork.three li:nth-child(2)::after { content: ""; position: absolute; bottom: calc(100% + .35rem); height: .7rem; border-left: 2px solid var(--accent); }
+.flow-box, .fork li { overflow-wrap: anywhere; }
 </style>
 <script>
 try {
@@ -118,12 +122,15 @@ try {
 <div class="flow"><span class="flow-box">DeepSeek-V3-Base</span><span class="flow-arrow" aria-hidden="true">→</span><span class="flow-box">GRPO</span><span class="flow-arrow" aria-hidden="true">→</span><span class="flow-box">DeepSeek-R1-Zero</span></div>
 <figcaption>The team trained V3-Base using GRPO. The resulting model was R1-Zero.</figcaption>
 </figure>
-<p>No SFT phase before RL training. Why? The authors believed that a human-defined dataset might limit the model’s exploration.</p>
-<p>Limitations of R1-Zero</p>
-<ul><li>Poor readability.</li><li>Language mixing (English and Chinese).</li><li>It was trained for reasoning and showed limited performance in other areas.</li></ul>
+<p>The team skipped supervised fine-tuning (SFT) to see which reasoning strategies the model could discover through reinforcement learning (RL).</p>
 <figure class="diagram note-flow">
-<div class="flow"><span class="flow-box">Rejection sampling, RL and SFT</span><span class="flow-arrow" aria-hidden="true">→</span><span class="flow-box">DeepSeek-R1</span></div>
-<figcaption>The team combined these training methods to produce DeepSeek-R1.</figcaption>
+<div class="fork-root">Limitations of R1-Zero</div>
+<ul class="fork three"><li>Hard-to-read explanations</li><li>Language mixing</li><li>Weaker performance on general tasks</li></ul>
+<figcaption>R1-Zero sometimes switched between English and Chinese mid-answer. Its reasoning training also left room for improvement on tasks such as writing.</figcaption>
+</figure>
+<figure class="diagram note-flow">
+<div class="flow"><span class="flow-box">R1-Zero responses</span><span class="flow-arrow" aria-hidden="true">→</span><span class="flow-box">Rejection sampling and refinement</span><span class="flow-arrow" aria-hidden="true">→</span><span class="flow-box">Cold-start examples for R1</span></div>
+<figcaption>The team filtered R1-Zero’s answers for correctness and readability, then refined selected examples for training V3-Base.</figcaption>
 </figure>
 
 <h2>Reward design</h2>
@@ -132,17 +139,14 @@ try {
 <figcaption>One rule checks whether the answer is correct. The other checks whether it follows the requested format.</figcaption>
 </figure>
 <div class="equation">Reward<sub>rule</sub> = Reward<sub>accuracy</sub> + Reward<sub>format</sub></div>
-<figure class="diagram note-flow">
-<div class="flow"><span class="flow-box">Strong reasoning in R1-Zero</span><span class="flow-arrow" aria-hidden="true">→</span><span class="flow-box">Hard-to-read answers and mixed languages</span><span class="flow-arrow" aria-hidden="true">→</span><span class="flow-box">DeepSeek-R1</span></div>
-<figcaption>R1-Zero could reason through problems, but its answers sometimes switched languages or were hard to follow. The team worked on these issues when training R1.</figcaption>
-</figure>
+
 
 <h2>From R1-Zero to R1</h2>
 <ol>
-<li>Collect thousands of cold-start examples that show a conversational, human-aligned thinking process. Fine-tune on these examples.</li>
-<li>Apply RL training for reasoning.</li>
-<li>Use rejection sampling for reasoning examples, then apply SFT on reasoning and non-reasoning examples.</li>
-<li>Apply a second RL stage to improve helpfulness and harmlessness while retaining reasoning.</li>
+<li><strong>DeepSeek-V3-Base → R1 Dev-1.</strong> Fine-tune the base model on thousands of readable, worked examples.</li>
+<li><strong>R1 Dev-1 → R1 Dev-2.</strong> Apply RL to reasoning prompts, rewarding correctness and language consistency.</li>
+<li><strong>DeepSeek-V3-Base → R1 Dev-3.</strong> Use rejection sampling to select correct reasoning answers from Dev-2. Combine them with general examples and fine-tune V3-Base on this dataset.</li>
+<li><strong>R1 Dev-3 → DeepSeek-R1.</strong> Apply RL across reasoning and general tasks, with rewards for helpfulness and safety.</li>
 </ol>
 <figure class="diagram training-chart">
   <figcaption>DeepSeek-R1 training pipeline</figcaption>
@@ -161,11 +165,11 @@ try {
     <h3>2. Cold start + RL</h3>
     <div class="chart-node prompt"><b>Long CoT examples</b></div>
     <div class="chart-arrow" aria-hidden="true">↓</div>
-    <div class="chart-node algorithm"><b>SFT</b></div>
+    <div class="chart-node algorithm"><b>SFT from V3-Base</b></div>
     <div class="chart-node model"><b>R1 Dev-1</b></div>
     <div class="chart-arrow" aria-hidden="true">↓</div>
     <div class="chart-node algorithm"><b>Reasoning RL</b></div>
-    <div class="chart-node reward"><b>Rule-based reward</b></div>
+    <div class="chart-node reward"><b>Accuracy and language consistency</b></div>
     <div class="chart-node model"><b>R1 Dev-2</b></div>
   </section>
   <section class="chart-stage">
@@ -174,14 +178,14 @@ try {
     <div class="chart-arrow" aria-hidden="true">↓</div>
     <div class="chart-node prompt"><b>Reasoning and non-reasoning examples</b></div>
     <div class="chart-arrow" aria-hidden="true">↓</div>
-    <div class="chart-node algorithm"><b>SFT</b></div>
+    <div class="chart-node algorithm"><b>SFT from V3-Base</b></div>
     <div class="chart-node model"><b>R1 Dev-3</b></div>
   </section>
   <section class="chart-stage">
     <h3>4. Final RL</h3>
     <div class="chart-node prompt"><b>Diverse prompts</b></div>
     <div class="chart-arrow" aria-hidden="true">↓</div>
-    <div class="chart-node algorithm"><b>RL across scenarios</b></div>
+    <div class="chart-node algorithm"><b>RL from Dev-3 across scenarios</b></div>
     <div class="chart-node reward"><b>Rule-based and preference rewards</b></div>
     <div class="chart-arrow" aria-hidden="true">↓</div>
     <div class="chart-node model"><b>DeepSeek-R1</b></div>
@@ -209,11 +213,11 @@ try {
 <p>The safety reward model uses pointwise training.</p>
 <div class="equation">R<sub>safety</sub> = RM<sub>safety</sub>(response)</div>
 
-<h2>First RL stage</h2>
+<h2>First RL stage · Dev-1 → Dev-2</h2>
 <p>To reduce language mixing, introduce a language consistency reward during RL training.</p>
 <div class="equation">R<sub>lang</sub> = number of target-language words in the reasoning / total number of words in the reasoning</div>
 
-<h2>Second RL stage</h2>
+<h2>Second RL stage · Dev-3 → R1</h2>
 <div class="equation">R = R<sub>reasoning</sub> + R<sub>general</sub> + R<sub>language</sub></div>
 <div class="equation">R<sub>reasoning</sub> = R<sub>rule</sub><small>Verifies correctness objectively.</small></div>
 <div class="equation">R<sub>general</sub> = R<sub>reward model</sub> + R<sub>format</sub></div>

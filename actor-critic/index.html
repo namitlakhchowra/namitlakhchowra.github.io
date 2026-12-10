@@ -82,9 +82,7 @@ try {
 <p>We can rewrite this recursively:</p>
 <div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>G</mi><mi>t</mi></msub><mo>=</mo><msub><mi>r</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>+</mo><mi>γ</mi><msub><mi>G</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub></math></div>
 <p>But calculating <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>G</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub></math> requires observing all future rewards.</p>
-<p>What if we replace the actual future return <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>G</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub></math> with the critic’s prediction?</p>
-<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>G</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>≈</mo><msub><mi>V</mi><mi>ϕ</mi></msub><mo>(</mo><msub><mi>s</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>)</mo></math></div>
-<p>Therefore:</p>
+<p>The critic estimates the expected return from the next state. We use its prediction in place of the sampled future return. At a terminal state, the remaining return is zero.</p>
 <div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mover><mi>G</mi><mo>^</mo></mover><mi>t</mi></msub><mo>=</mo><msub><mi>r</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>+</mo><mi>γ</mi><msub><mi>V</mi><mi>ϕ</mi></msub><mo>(</mo><msub><mi>s</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>)</mo></math></div>
 <p>This is called the <strong>TD target</strong>.</p>
 <p>Using an existing value estimate to construct another value estimate is called <strong>bootstrapping</strong>.</p>
