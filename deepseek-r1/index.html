@@ -92,85 +92,76 @@ try {
 </header>
 <main class="shell">
 <article>
-<header>
-  <p class="series-title">DeepSeek-R1</p>
-  <h1>How DeepSeek-R1 Trains Reasoning</h1>
-  <p class="lead">DeepSeek-R1 began with a question: can reinforcement learning strengthen a language model’s reasoning without first teaching it with worked examples? DeepSeek-R1-Zero tested that idea directly. DeepSeek-R1 then added a staged pipeline for clearer answers and broader usefulness.</p>
-</header>
+<h1>R1</h1>
+<h2>Abstract</h2>
+<p>Reasoning in LLMs → Challenges → Limitations of current solutions</p>
+<ul><li>They often require human-annotated demonstrations.</li><li>They still struggle to solve complex problems.</li></ul>
+<p>New solution in this paper → Train a reasoning model with RL.</p>
 
-<h2>The experiment behind R1-Zero</h2>
-<p>Many reasoning models begin with supervised fine-tuning (SFT): the model learns from examples that show how a person solved a problem. The DeepSeek team wanted to see what reinforcement learning (RL) could develop from a pretrained model without that SFT step.</p>
-<p>They started with <strong>DeepSeek-V3-Base</strong>, a pretrained model, and applied <strong>Group Relative Policy Optimization (GRPO)</strong> directly. R1-Zero had no supervised fine-tuning before this RL stage. GRPO compares groups of responses and estimates a baseline from their scores, avoiding a separate critic model.</p>
-<figure class="diagram">
-  <figcaption>DeepSeek-R1-Zero: reinforcement learning directly from the base model</figcaption>
-  <div class="flow">
-    <div class="flow-box"><strong>DeepSeek-V3-Base</strong><p>Pretrained model</p></div>
-    <span class="flow-arrow" aria-hidden="true">→</span>
-    <div class="flow-box"><strong>GRPO</strong><p>RL, with no SFT warm-up</p></div>
-    <span class="flow-arrow" aria-hidden="true">→</span>
-    <div class="flow-box"><strong>R1-Zero</strong><p>Reasoning behaviors emerge during training</p></div>
-  </div>
-</figure>
-<p>The reward system was rule-based and used two signals:</p>
+<h2>Intro</h2>
+<div class="diagram">DeepSeek-V3-Base → GRPO → DeepSeek-R1-Zero</div>
+<p>No SFT phase before RL training. Why? The authors believed that a human-defined dataset might limit the model’s exploration.</p>
+<p>Limitations of R1-Zero</p>
+<ul><li>Poor readability.</li><li>Language mixing (English and Chinese).</li><li>It was trained for reasoning and showed limited performance in other areas.</li></ul>
+<p>Learning through rejection sampling, RL and SFT → DeepSeek-R1.</p>
+
+<h2>Reward design</h2>
+<p>R1-Zero → Rule-based rewards</p>
 <div class="reward-pair">
-  <section class="reward-card"><h3>Accuracy reward</h3><p>Checks whether the answer is correct. Math answers can be checked against a known result; code can be run against test cases.</p></section>
-  <section class="reward-card"><h3>Format reward</h3><p>Checks that the response follows the requested structure, including placing its reasoning inside <code>&lt;think&gt;</code> tags.</p></section>
+<section class="reward-card"><h3>Accuracy reward</h3><p>Checks whether a response is correct.</p></section>
+<section class="reward-card"><h3>Format reward</h3><p>Complements the accuracy reward by enforcing specific formatting requirements.</p></section>
 </div>
-<div class="equation">R<sub>R1-Zero</sub> = R<sub>accuracy</sub> + R<sub>format</sub></div>
-<p>During RL, R1-Zero developed behaviors such as checking its work, revisiting earlier steps, and spending more tokens on difficult questions. It also had clear drawbacks: its answers could be hard to read and could mix languages.</p>
+<div class="equation">Reward<sub>rule</sub> = Reward<sub>accuracy</sub> + Reward<sub>format</sub></div>
+<div class="diagram">R1-Zero shows strong reasoning → Poor readability and language mixing → DeepSeek-R1</div>
 
-<h2>DeepSeek-R1’s four-stage pipeline</h2>
-<p>DeepSeek-R1 keeps the reasoning gains, then adds training stages for readability, general tasks, and human preferences. The full R1 process uses both SFT and RL; the “no SFT before RL” description applies to R1-Zero.</p>
-<figure class="diagram">
-  <figcaption>From the base model to DeepSeek-R1</figcaption>
-  <ol class="stages">
-    <li class="stage"><h3>Cold-start SFT</h3><p>Fine-tune V3-Base on thousands of long reasoning examples with a readable structure and a final summary.</p></li>
-    <li class="stage"><h3>Reasoning-focused RL</h3><p>Use RL for math, code, science, and logic. Combine correctness rewards with a language-consistency reward.</p></li>
-    <li class="stage"><h3>Rejection sampling and SFT</h3><p>Keep useful responses from the RL checkpoint. Mix about 600,000 reasoning examples with about 200,000 general examples, then fine-tune.</p></li>
-    <li class="stage"><h3>RL across scenarios</h3><p>Use rule-based rewards for reasoning tasks and reward models for general prompts, improving helpfulness and harmlessness.</p></li>
-  </ol>
-</figure>
+<h2>From R1-Zero to R1</h2>
+<ol>
+<li>Collect thousands of cold-start examples that show a conversational, human-aligned thinking process. Fine-tune on these examples.</li>
+<li>Apply RL training for reasoning.</li>
+<li>Use rejection sampling for reasoning examples, then apply SFT on reasoning and non-reasoning examples.</li>
+<li>Apply a second RL stage to improve helpfulness and harmlessness while retaining reasoning.</li>
+</ol>
 <figure class="diagram training-chart">
-  <figcaption>Training flow shown in the paper, from R1-Zero to the final R1 model</figcaption>
+  <figcaption>DeepSeek-R1 training pipeline</figcaption>
   <section class="chart-stage">
     <h3>1. R1-Zero</h3>
-    <div class="chart-node model"><b>DeepSeek-V3-Base</b>Pretrained starting model</div>
+    <div class="chart-node model"><b>DeepSeek-V3-Base</b></div>
     <div class="chart-arrow" aria-hidden="true">↓</div>
-    <div class="chart-node algorithm"><b>RL with GRPO</b>No SFT warm-up</div>
-    <div class="chart-node prompt"><b>Reasoning prompts</b>Math and reasoning tasks</div>
-    <div class="chart-node reward"><b>Accuracy + format rewards</b>Check correctness and response structure</div>
+    <div class="chart-node algorithm"><b>RL with GRPO</b></div>
+    <div class="chart-node prompt"><b>Reasoning prompts</b></div>
+    <div class="chart-node reward"><b>Accuracy + format rewards</b></div>
     <div class="chart-arrow" aria-hidden="true">↓</div>
-    <div class="chart-node model"><b>DeepSeek-R1-Zero</b>Reasoning emerges through RL</div>
-    <div class="chart-node post"><b>Sample, filter, refine</b>Use correct, readable outputs to help prepare cold-start data</div>
+    <div class="chart-node model"><b>DeepSeek-R1-Zero</b></div>
+    <div class="chart-node post"><b>Sample, filter, refine</b></div>
   </section>
   <section class="chart-stage">
     <h3>2. Cold start + RL</h3>
-    <div class="chart-node prompt"><b>Long CoT examples</b>Readable cold-start reasoning data</div>
+    <div class="chart-node prompt"><b>Long CoT examples</b></div>
     <div class="chart-arrow" aria-hidden="true">↓</div>
-    <div class="chart-node algorithm"><b>SFT</b>Fine-tune the base model</div>
-    <div class="chart-node model"><b>R1 Dev-1</b>Intermediate checkpoint</div>
+    <div class="chart-node algorithm"><b>SFT</b></div>
+    <div class="chart-node model"><b>R1 Dev-1</b></div>
     <div class="chart-arrow" aria-hidden="true">↓</div>
-    <div class="chart-node algorithm"><b>Reasoning RL</b>Train on reasoning prompts</div>
-    <div class="chart-node reward"><b>Rule-based reward</b>Correctness + language consistency</div>
-    <div class="chart-node model"><b>R1 Dev-2</b>Intermediate checkpoint</div>
+    <div class="chart-node algorithm"><b>Reasoning RL</b></div>
+    <div class="chart-node reward"><b>Rule-based reward</b></div>
+    <div class="chart-node model"><b>R1 Dev-2</b></div>
   </section>
   <section class="chart-stage">
     <h3>3. Rejection sampling + SFT</h3>
-    <div class="chart-node post"><b>Sample responses</b>From the reasoning model and general prompts</div>
+    <div class="chart-node post"><b>Sample from R1 Dev-2 and DeepSeek-V3</b></div>
     <div class="chart-arrow" aria-hidden="true">↓</div>
-    <div class="chart-node prompt"><b>Build a mixed dataset</b>Reasoning + non-reasoning examples</div>
+    <div class="chart-node prompt"><b>Reasoning and non-reasoning examples</b></div>
     <div class="chart-arrow" aria-hidden="true">↓</div>
-    <div class="chart-node algorithm"><b>SFT</b>Fine-tune on the selected examples</div>
-    <div class="chart-node model"><b>R1 Dev-3</b>Intermediate checkpoint</div>
+    <div class="chart-node algorithm"><b>SFT</b></div>
+    <div class="chart-node model"><b>R1 Dev-3</b></div>
   </section>
   <section class="chart-stage">
     <h3>4. Final RL</h3>
-    <div class="chart-node prompt"><b>Diverse prompts</b>Reasoning and general tasks</div>
+    <div class="chart-node prompt"><b>Diverse prompts</b></div>
     <div class="chart-arrow" aria-hidden="true">↓</div>
-    <div class="chart-node algorithm"><b>RL across scenarios</b>Improve reasoning and general responses</div>
-    <div class="chart-node reward"><b>Combined rewards</b>Rule-based + preference rewards</div>
+    <div class="chart-node algorithm"><b>RL across scenarios</b></div>
+    <div class="chart-node reward"><b>Rule-based and preference rewards</b></div>
     <div class="chart-arrow" aria-hidden="true">↓</div>
-    <div class="chart-node model"><b>DeepSeek-R1</b>Final model</div>
+    <div class="chart-node model"><b>DeepSeek-R1</b></div>
   </section>
   <div class="chart-legend" aria-label="Diagram legend">
     <span><i style="--swatch:#b69af2"></i>Models</span>
@@ -180,55 +171,29 @@ try {
     <span><i style="--swatch:#888"></i>Sampling and filtering</span>
   </div>
 </figure>
-<p class="note"><strong>Reading the diagram:</strong> R1-Zero is the direct-RL experiment. The later R1 pipeline adds a readable cold start, another reasoning RL stage, selected training examples, and a final RL stage. “Dev-1,” “Dev-2,” and “Dev-3” label intermediate checkpoints in the supplied schematic.</p>
+<p>Two separate reward models are trained.</p>
+<h3>1. Helpfulness reward model</h3>
+<ul>
+<li>Collect two candidate responses to the same query.</li>
+<li>DeepSeek-V3 judges the pair four times, shuffling the order to reduce position bias.</li>
+<li>Average the scores and retain pairs with a score difference greater than 1.</li>
+<li>Use responses of comparable length to reduce length bias.</li>
+<li>Evaluate only the final answer for helpfulness.</li>
+</ul>
+<div class="equation">R<sub>helpful</sub>(R<sub>i</sub>) = RM<sub>helpful</sub>(R<sub>i</sub>), &nbsp; i ∈ {A, B}
+<small>R<sub>A</sub> and R<sub>B</sub> are the candidate responses. The trained helpfulness reward model predicts a preference score for each.</small></div>
+<h3>2. Safety reward model</h3>
+<p>The safety reward model uses pointwise training.</p>
+<div class="equation">R<sub>safety</sub> = RM<sub>safety</sub>(response)</div>
 
-<h2>Stage 1: give RL a readable starting point</h2>
-<p>Instead of beginning RL from the untouched base model, DeepSeek-R1 first used a small cold-start dataset of thousands of long chain-of-thought examples. The examples were gathered in several ways: prompting models to produce detailed solutions, reformatting readable R1-Zero outputs, and refining examples with human annotators. The target format included a reasoning section and a short summary.</p>
-<p>This step was meant to make the early training phase more stable and give the model a clearer response structure. It does not mean that R1-Zero used these examples; they belong to the separate DeepSeek-R1 pipeline.</p>
+<h2>First RL stage</h2>
+<p>To reduce language mixing, introduce a language consistency reward during RL training.</p>
+<div class="equation">R<sub>lang</sub> = number of target-language words in the reasoning / total number of words in the reasoning</div>
 
-<h2>Stage 2: reward correct reasoning and language consistency</h2>
-<p>The second stage applies reasoning-focused RL. Correctness remains important, but the authors also noticed that responses to multilingual prompts sometimes mixed languages. They added a language-consistency reward based on the share of chain-of-thought words written in the target language.</p>
-<div class="equation">R<sub>language</sub> = target-language words in the CoT ÷ all words in the CoT</div>
-<div class="equation">R<sub>reasoning RL</sub> = R<sub>accuracy</sub> + R<sub>language</sub><small>The paper sums these two rewards for reasoning-task training.</small></div>
-<p>The paper reports a small drop in reasoning performance from language alignment, while noting that the more consistent language makes responses easier to read.</p>
-
-<h2>Stage 3: keep strong responses, then fine-tune</h2>
-<p>After the reasoning RL stage converged, the team sampled multiple answers for each prompt and retained correct reasoning responses. They also filtered out hard-to-read samples, including mixed-language responses, very long paraphrases, and code blocks. This produced about 600,000 reasoning examples.</p>
-<p>For non-reasoning tasks, they added about 200,000 examples covering writing, factual question answering, self-cognition, translation, and related tasks. The combined dataset had about 800,000 examples, and DeepSeek-V3-Base was fine-tuned on it for two epochs.</p>
-
-<h2>Stage 4: reward helpful and harmless answers</h2>
-<p>The final RL stage combines prompts from different scenarios. For math, code, and logic, rule-based rewards check the result. For more open-ended tasks, reward models estimate whether an answer is helpful or harmless.</p>
-<div class="reward-pair">
-  <section class="reward-card"><h3>Helpfulness reward</h3><p>Scores the final summary, so the reward focuses on the answer’s usefulness without judging the full reasoning trace.</p></section>
-  <section class="reward-card"><h3>Harmlessness reward</h3><p>Scores the entire response, including the reasoning and summary, to detect unsafe or harmful content.</p></section>
-</div>
-<p>To train the helpfulness reward model, the team created pairs of candidate answers to the same prompt. DeepSeek-V3 judged each pair four times, with the answer order randomized to reduce position bias. They averaged the judgments, kept pairs whose score difference exceeded 1, and kept chosen and rejected answers at comparable lengths to reduce length bias.</p>
-<figure class="diagram">
-  <figcaption>How preference pairs become helpfulness-reward training data</figcaption>
-  <div class="flow">
-    <div class="flow-box"><strong>Two answers</strong><p>Same prompt</p></div>
-    <span class="flow-arrow" aria-hidden="true">→</span>
-    <div class="flow-box"><strong>Four judgments</strong><p>Randomize A/B order</p></div>
-    <span class="flow-arrow" aria-hidden="true">→</span>
-    <div class="flow-box"><strong>Filter pairs</strong><p>Average scores; keep Δ &gt; 1 and similar lengths</p></div>
-    <span class="flow-arrow" aria-hidden="true">→</span>
-    <div class="flow-box"><strong>Train reward model</strong><p>Learn helpfulness preferences</p></div>
-  </div>
-</figure>
-<p>The final helpfulness score looks at the summary, while harmlessness checks the full response. This lets the model optimize the usefulness of the answer and still account for safety across the whole output.</p>
-
-<h2>R1-Zero and R1 at a glance</h2>
-<table>
-  <thead><tr><th>Question</th><th>DeepSeek-R1-Zero</th><th>DeepSeek-R1</th></tr></thead>
-  <tbody>
-    <tr><th>Starting point</th><td>DeepSeek-V3-Base</td><td>V3-Base after cold-start SFT</td></tr>
-    <tr><th>Training path</th><td>Direct RL with GRPO</td><td>Two SFT stages and two RL stages</td></tr>
-    <tr><th>Reward focus</th><td>Correctness and response format</td><td>Correctness, language consistency, helpfulness, and harmlessness across stages</td></tr>
-    <tr><th>Known issue addressed</th><td>Hard-to-read output and language mixing</td><td>Cold-start examples, filtering, and preference rewards improve readability and general usefulness</td></tr>
-  </tbody>
-</table>
-<p class="note"><strong>The key distinction:</strong> R1-Zero tests RL without an SFT warm-up. R1 uses a small human-assisted cold start, rejection-sampled training data, and a final RL stage to make the model more useful across different kinds of prompts.</p>
-<p class="reference">Source: <a href="https://arxiv.org/abs/2501.12948">DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning</a>.</p>
+<h2>Second RL stage</h2>
+<div class="equation">R = R<sub>reasoning</sub> + R<sub>general</sub> + R<sub>language</sub></div>
+<div class="equation">R<sub>reasoning</sub> = R<sub>rule</sub><small>Verifies correctness objectively.</small></div>
+<div class="equation">R<sub>general</sub> = R<sub>reward model</sub> + R<sub>format</sub></div>
 </article>
 <nav class="article-nav" aria-label="Blog navigation"><a href="/">← All posts</a></nav>
 </main>
