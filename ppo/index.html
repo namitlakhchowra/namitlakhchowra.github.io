@@ -34,9 +34,9 @@ table:first-of-type td:last-child, table:first-of-type th:last-child { text-alig
 try {
   if (localStorage.getItem('blog-theme') === 'light') document.documentElement.dataset.theme = 'light';
 } catch {}
-</script><link rel="stylesheet" href="/blog.css"></head><body><header class="site-bar">
+</script><link rel="stylesheet" href="/blog.css"><script defer src="/reading.js"></script></head><body><header class="site-bar">
   <div class="identity">
-    <a class="avatar" href="/about/" aria-label="View Namit Lakhchowra’s profile"><img src="/portrait.png" alt="" width="48" height="48"></a>
+    <a class="avatar" href="/about/" aria-label="View Namit Lakhchowra’s profile"><img src="/avatar.webp" alt="" width="48" height="48"></a>
     <a href="/">Blogs</a>
   </div>
   <button type="button" id="theme">Light mode</button>
@@ -48,6 +48,7 @@ try {
 <a href="/actor-critic/">Actor–Critic</a>
 <a href="/ppo/" aria-current="page">PPO</a>
 <a href="/grpo/">GRPO</a></nav><article>
+<span class="duration">12 min read</span>
 <header><h1>Proximal Policy Optimization (PPO)</h1></header>
 <p>PPO is a policy gradient algorithm that improves training stability by discouraging excessively large changes to the policy during each update.</p>
 <p>It builds upon Actor-Critic methods by introducing a <strong>clipped surrogate objective function</strong>.</p>
@@ -136,6 +137,7 @@ try {
 <p>Consider the four possible cases:</p>
 <table><thead><tr><th>Advantage</th><th>Probability change</th><th>PPO behavior</th></tr></thead><tbody><tr><td>Positive</td><td>Increases excessively</td><td>Clips improvement</td></tr><tr><td>Positive</td><td>Decreases</td><td>Penalizes the decrease</td></tr><tr><td>Negative</td><td>Decreases excessively</td><td>Clips improvement</td></tr><tr><td>Negative</td><td>Increases</td><td>Penalizes the increase</td></tr></tbody></table>
 <p>PPO stops rewarding excessive favorable changes but continues penalizing unfavorable changes.</p>
+<div class="experiment" data-demo="clip" hidden></div>
 <h2>Generalized Advantage Estimation (GAE)</h2>
 <p>Until now, we have assumed that <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mover><mi>A</mi><mo>^</mo></mover><mi>t</mi></msub></math> is available.</p>
 <p>But how do we calculate it?</p>

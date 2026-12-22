@@ -57,9 +57,9 @@ table:first-of-type td:last-child, table:first-of-type th:last-child { text-alig
 try {
   if (localStorage.getItem('blog-theme') === 'light') document.documentElement.dataset.theme = 'light';
 } catch {}
-</script><link rel="stylesheet" href="/blog.css"></head><body><header class="site-bar">
+</script><link rel="stylesheet" href="/blog.css"><script defer src="/reading.js"></script></head><body><header class="site-bar">
   <div class="identity">
-    <a class="avatar" href="/about/" aria-label="View Namit Lakhchowra’s profile"><img src="/portrait.png" alt="" width="48" height="48"></a>
+    <a class="avatar" href="/about/" aria-label="View Namit Lakhchowra’s profile"><img src="/avatar.webp" alt="" width="48" height="48"></a>
     <a href="/">Blogs</a>
   </div>
   <button type="button" id="theme">Light mode</button>
@@ -71,6 +71,7 @@ try {
 <a href="/actor-critic/">Actor–Critic</a>
 <a href="/ppo/">PPO</a>
 <a href="/grpo/" aria-current="page">GRPO</a></nav><article>
+<span class="duration">9 min read</span>
 <header><h1>Group Relative Policy Optimization (GRPO)</h1>
 <p class="lead">DeepSeekMath introduced GRPO in 2024. It estimates an advantage by comparing several responses to the same question. This lets the language model learn from rewards without training a separate critic.</p></header>
 <h2>Why do we need GRPO?</h2>
@@ -96,6 +97,7 @@ try {
 <h3>Calculate the advantage</h3>
 <div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mover><mi>A</mi><mo>^</mo></mover><mi>i</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>R</mi><mi>i</mi></msub><mo>−</mo><msub><mi>μ</mi><mi>R</mi></msub></mrow><mrow><msub><mi>σ</mi><mi>R</mi></msub></mrow></mfrac></math></div>
 <p>Each correct answer gets (1 − 0.75) / 0.433 ≈ 0.577. The incorrect answer gets (0 − 0.75) / 0.433 ≈ −1.732. The four advantages sum to zero before rounding.</p>
+<div class="experiment" data-demo="group" hidden></div>
 <h2>Assigning advantages to individual tokens</h2>
 <p>In outcome-supervised GRPO, we grade the completed response. Every generated token in that response receives the same advantage.</p>
 <div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mover><mi>A</mi><mo>^</mo></mover><mrow><mi>i</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>=</mo><msub><mover><mi>A</mi><mo>^</mo></mover><mi>i</mi></msub></math></div>

@@ -3,14 +3,17 @@
 try {
   if (localStorage.getItem('blog-theme') === 'light') document.documentElement.dataset.theme = 'light';
 } catch {}
-</script><link rel="stylesheet" href="/blog.css"><link rel="stylesheet" href="/journal.css"></head><body><header class="site-bar"><a class="wordmark" href="/about/" aria-label="About Namit Lakhchowra"><img src="/portrait.png" width="36" height="36" alt="">Namit Lakhchowra</a><nav aria-label="Site navigation"><a href="/" aria-current="page">Blog</a><a href="/about/">About</a><button type="button" id="theme">Light mode</button></nav></header>
+</script><link rel="stylesheet" href="/blog.css"><link rel="stylesheet" href="/journal.css"></head><body><header class="site-bar"><a class="wordmark" href="/about/" aria-label="About Namit Lakhchowra"><img src="/avatar.webp" width="36" height="36" alt="">Namit Lakhchowra</a><nav aria-label="Site navigation"><a href="/" aria-current="page">Blog</a><a href="/about/">About</a><button type="button" id="theme">Light mode</button></nav></header>
 <main class="journal">
   <article class="feature">
     <a class="feature-cover" href="/spoonfeeding-policy-gradients-to-grpo/" aria-label="Read Spoonfeeding Policy Gradients to GRPO">
-      <img class="cover" src="/assembly-line.png" width="1589" height="989" alt="Robotic arms working on a car assembly line">
+      <img class="cover" src="/assembly-line-480.webp"
+           srcset="/assembly-line-240.webp 240w, /assembly-line-480.webp 480w, /assembly-line-720.webp 720w"
+           sizes="(max-width: 460px) 48vw, (max-width: 640px) 221px, 238px"
+           fetchpriority="high" width="1589" height="989" alt="Robotic arms working on a car assembly line">
     </a>
     <div class="feature-copy">
-      <p class="kicker">Reinforcement learning</p>
+      <p class="kicker">Reinforcement learning · 5 chapters · 41 min</p>
       <h1><a href="/spoonfeeding-policy-gradients-to-grpo/">Spoonfeeding Policy Gradients to GRPO</a></h1>
       <p>Demystifying REINFORCE, Actor–Critic, PPO, and GRPO</p>
       <a class="read-more" href="/spoonfeeding-policy-gradients-to-grpo/">Read the post <span aria-hidden="true">→</span></a>
@@ -18,10 +21,13 @@ try {
   </article>
   <article class="feature feature-secondary">
     <a class="feature-cover" href="/deepseek-r1/" aria-label="Read How DeepSeek-R1 Trains Reasoning">
-      <img class="cover" src="/deepseek-r1-cover.jpg" width="1200" height="800" alt="A branching maze of reasoning paths converging on a clear route">
+      <img class="cover" src="/deepseek-r1-cover-480.webp"
+           srcset="/deepseek-r1-cover-240.webp 240w, /deepseek-r1-cover-480.webp 480w, /deepseek-r1-cover-720.webp 720w"
+           sizes="(max-width: 460px) 48vw, (max-width: 640px) 221px, 238px"
+           fetchpriority="auto" width="1200" height="800" alt="A branching maze of reasoning paths converging on a clear route">
     </a>
     <div class="feature-copy">
-      <p class="kicker">Reasoning models</p>
+      <p class="kicker">Reasoning models · 3 min read</p>
       <h2><a href="/deepseek-r1/">How DeepSeek-R1 Trains Reasoning</a></h2>
       <p>From R1-Zero’s direct reinforcement learning to R1’s four-stage training pipeline.</p>
       <a class="read-more" href="/deepseek-r1/">Read the post <span aria-hidden="true">→</span></a>

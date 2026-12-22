@@ -34,9 +34,9 @@ table:first-of-type td:last-child, table:first-of-type th:last-child { text-alig
 try {
   if (localStorage.getItem('blog-theme') === 'light') document.documentElement.dataset.theme = 'light';
 } catch {}
-</script><link rel="stylesheet" href="/blog.css"></head><body><header class="site-bar">
+</script><link rel="stylesheet" href="/blog.css"><script defer src="/reading.js"></script></head><body><header class="site-bar">
   <div class="identity">
-    <a class="avatar" href="/about/" aria-label="View Namit Lakhchowra’s profile"><img src="/portrait.png" alt="" width="48" height="48"></a>
+    <a class="avatar" href="/about/" aria-label="View Namit Lakhchowra’s profile"><img src="/avatar.webp" alt="" width="48" height="48"></a>
     <a href="/">Blogs</a>
   </div>
   <button type="button" id="theme">Light mode</button>
@@ -48,6 +48,7 @@ try {
 <a href="/actor-critic/" aria-current="page">Actor–Critic</a>
 <a href="/ppo/">PPO</a>
 <a href="/grpo/">GRPO</a></nav><article>
+<span class="duration">7 min read</span>
 <header><h1>Actor–Critic Methods</h1>
 <p class="lead">Actor–Critic combines two approaches in reinforcement learning:</p></header>
 <ul><li><strong>Actor:</strong> Learns which action to take (policy-based learning).</li>

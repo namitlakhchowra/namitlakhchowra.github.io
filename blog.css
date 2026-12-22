@@ -92,3 +92,42 @@ a { text-decoration: none; }
   .chapter-page :is(article, .article-nav, .series-nav) a { color: var(--accent); }
   .chapter-page .theorem { background: var(--panel); border-color: var(--accent); }
 }
+
+.duration { color: var(--muted); font-size: .85rem; }
+.reading-progress {
+  position: fixed; inset: 0 0 auto; height: 3px; z-index: 20;
+  background: var(--accent); transform-origin: left; pointer-events: none;
+}
+.contents {
+  position: fixed; bottom: 1rem; right: 1rem; z-index: 10;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 1.2rem;
+  font: 600 .8rem/1.4 system-ui; box-shadow: 0 3px 16px #0002;
+}
+.contents summary { cursor: pointer; padding: .55rem 1rem; }
+.contents nav {
+  width: min(18rem, 85vw); max-height: 60vh; overflow: auto;
+  padding: 0 .55rem .55rem; overscroll-behavior: contain;
+}
+.contents a { display: block; color: var(--muted); padding: .45rem; }
+.contents a:is([aria-current], :hover, :focus-visible) { color: var(--accent); background: var(--panel); }
+.chapter-page body { padding-bottom: 4rem; }
+.chapter-page h2 { scroll-margin-top: 1rem; }
+.experiment {
+  margin: 2rem 0; padding: clamp(.7rem, 3vw, 1.4rem); border-radius: .75rem;
+  background: var(--panel); border: 1px solid var(--line);
+  font: .9rem/1.55 system-ui; font-variant-numeric: tabular-nums;
+}
+.experiment strong { color: var(--accent); font-size: 1.1rem; }
+.experiment label, .experiment .metric {
+  display: grid; grid-template-columns: 6em 1fr 3.2em; align-items: center;
+  gap: .5rem; margin: .6rem 0; font-size: .88rem;
+}
+.experiment input { min-width: 0; width: 100%; accent-color: var(--accent); margin: 0; }
+.experiment .track { position: relative; height: .55rem; background: var(--line); }
+.experiment .track::before { content: ""; position: absolute; left: var(--zero); inset-block: -3px; width: 1px; background: var(--ink); }
+.experiment .track i { position: absolute; height: 100%; background: var(--accent); }
+.experiment > div { margin-top: 1rem; padding-top: .45rem; border-top: 1px solid var(--line); }
+@media print {
+  .contents, .reading-progress, .experiment { display: none; }
+  .chapter-page body { padding-bottom: 0; }
+}
